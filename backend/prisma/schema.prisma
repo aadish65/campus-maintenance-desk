@@ -11,8 +11,8 @@ enum Role {
   STUDENT
   ADMIN
   MAINTENANCE_STAFF
-  CLEANING_SUPERVISOR
 }
+
 enum ComplaintStatus {
   OPEN
   IN_PROGRESS
@@ -36,64 +36,38 @@ enum ComplaintCategory {
   OTHER
 }
 
-model Complaint {
-  id          Int               @id @default(autoincrement())
-  title       String
-  description String
-  category    ComplaintCategory
-  priority    Priority          @default(MEDIUM)
-  status      ComplaintStatus   @default(OPEN)
-
-  block       String
-  room        String?
-
-  reportedById Int
-  reportedBy   User @relation("ReportedComplaints", fields: [reportedById], references: [id])
-
-  assignedToId Int?
-  assignedTo   User? @relation("AssignedComplaints", fields: [assignedToId], references: [id])
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  resolvedAt  DateTime?
-}
-model CleaningArea {
-  id          Int      @id @default(autoincrement())
-  name        String
-  location    String
-  description String?
-  isActive    Boolean  @default(true)
-
-  records     CleaningRecord[]
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-}
-
-model CleaningRecord {
-  id            Int      @id @default(autoincrement())
-  cleaningAreaId Int
-  cleaningArea   CleaningArea @relation(fields: [cleaningAreaId], references: [id])
-
-  cleanedById Int
-cleanedBy   User @relation(fields: [cleanedById], references: [id])
-  cleanedAt     DateTime?
-  notes         String?
-  date          DateTime @default(now())
-
-  createdAt     DateTime @default(now())
-}
-
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(STUDENT)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-   complaints         Complaint[] @relation("ReportedComplaints")
+  id                 Int         @id @default(autoincrement())
+  name               String
+  email              String      @unique
+  password           String
+  role               Role        @default(STUDENT)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  complaints         Complaint[] @relation("ReportedComplaints")
   assignedComplaints Complaint[] @relation("AssignedComplaints")
-  cleaningRecords CleaningRecord[]
 }
- 
+
+model Complaint {
+  id           Int             @id @default(autoincrement())
+  title        String
+  description  String
+  category     ComplaintCategory
+  priority     Priority        @default(MEDIUM)
+  status       ComplaintStatus @default(OPEN)
+  block        String
+  room         String?
+  reportedById Int
+  assignedToId Int?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  resolvedAt   DateTime?
+
+  reportedBy   User            @relation("ReportedComplaints", fields: [reportedById], references: [id])
+  assignedTo   User?           @relation("AssignedComplaints", fields: [assignedToId], references: [id])
+
+  @@index([reportedById])
+  @@index([assignedToId])
+  @@index([status])
+}

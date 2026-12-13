@@ -1,18 +1,13 @@
 import express from "express";
 import {
-  assignComplaint,
-  updateComplaintPriority,
-} from "../controllers/complaintController.js";
-
-import {
-  getAssignedComplaints,
-  updateComplaintStatus,
-} from "../controllers/complaintController.js";
-import {
   createComplaint,
   getMyComplaints,
   getMyComplaintById,
   getAllComplaints,
+  assignComplaint,
+  updateComplaintPriority,
+  getAssignedComplaints,
+  updateComplaintStatus,
 } from "../controllers/complaintController.js";
 
 import {
@@ -81,4 +76,5 @@ router.patch(
   authorize("MAINTENANCE_STAFF"),
   updateComplaintStatus
 );
+
 export default router;

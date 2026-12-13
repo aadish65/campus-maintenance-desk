@@ -6,8 +6,12 @@ dotenv.config();
 
 const createAdmin = async () => {
   try {
-    const email = "admin@campusdesk.com";
-    const password = "Admin@12345";
+    const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const password = process.env.ADMIN_PASSWORD;
+
+    if (!email || !password) {
+      throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be configured");
+    }
 
     const existingAdmin = await prisma.user.findUnique({
       where: { email },
@@ -32,6 +36,7 @@ const createAdmin = async () => {
     console.log("Admin created successfully:", admin.email);
   } catch (error) {
     console.error("Error creating admin:", error);
+    process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
   }

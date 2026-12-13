@@ -5,7 +5,7 @@ import cookieParser from "cookie-parser";
 import roleRoutes from "./routes/roleRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import complaintRoutes from "./routes/complaintRoutes.js";
-import cleaningRoutes from "./routes/cleaningRoutes.js";
+import staffRoutes from "./routes/staffRoutes.js";
 
 dotenv.config();
 
@@ -20,14 +20,14 @@ app.use(cors({
 app.use(express.json());
 app.use(cookieParser());
 
-app.get("/", (req, res) => {
+app.get("/", (_req, res) => {
   res.json({
     success: true,
     message: "CampusDesk API is running!",
   });
 });
 
-app.get("/api/health", (req, res) => {
+app.get("/api/health", (_req, res) => {
   res.json({
     success: true,
     message: "Backend is healthy",
@@ -37,8 +37,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", roleRoutes);
 app.use("/api/complaints", complaintRoutes);
-app.use("/api/cleaning", cleaningRoutes);
-
+app.use("/api/staff", staffRoutes);
 
 app.listen(PORT, () => {
   console.log(`CampusDesk server running on port ${PORT}`);

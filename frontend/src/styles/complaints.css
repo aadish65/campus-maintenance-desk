@@ -1,0 +1,52 @@
+.complaints-page { width: 100%; }
+.complaints-page-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; margin-bottom:24px; }
+.complaints-page-heading h1 { color:#1d2c48; font:800 27px 'Manrope',sans-serif; letter-spacing:-.8px; margin:8px 0 5px; }
+.complaints-page-heading p { color:#8992a4; font-size:13px; }
+.complaints-refresh { display:flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #e5e9f1; border-radius:9px; background:#fff; color:#3154b5; font-weight:700; font-size:12px; }
+.complaints-refresh:disabled { opacity:.6; cursor:wait; }
+.complaint-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+.complaint-summary article { background:#fff; border:1px solid #e9ecf2; border-radius:12px; padding:17px 18px; box-shadow:0 3px 12px #263b6410; }
+.complaint-summary span { display:block; color:#8992a4; font-size:12px; margin-bottom:8px; }
+.complaint-summary strong { color:#1d2c48; font:800 25px 'Manrope',sans-serif; }
+.complaint-toolbar { display:grid; grid-template-columns:minmax(220px,1.7fr) repeat(3,minmax(130px,1fr)); gap:10px; margin-bottom:16px; }
+.complaint-toolbar select,.complaint-search { min-width:0; height:42px; border:1px solid #e5e9f1; border-radius:9px; background:#fff; color:#526078; padding:0 11px; font-size:12px; }
+.complaint-search { display:flex; align-items:center; gap:8px; color:#8992a4; }
+.complaint-search input { width:100%; min-width:0; border:0; outline:0; color:#26344b; background:transparent; font-size:12px; }
+.complaint-search input:focus-visible { outline:0; }
+.complaint-notice { display:flex; align-items:center; gap:8px; padding:11px 13px; border-radius:9px; margin-bottom:14px; font-size:12px; }
+.complaint-notice.success { color:#18794e; background:#eaf8f0; }
+.complaint-notice.error { color:#b42318; background:#fff0ee; }
+.complaint-cards { display:grid; gap:13px; }
+.admin-complaint-card { background:#fff; border:1px solid #e9ecf2; border-radius:12px; padding:18px; box-shadow:0 3px 12px #263b640a; }
+.admin-complaint-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.complaint-category { display:inline-block; color:#3154b5; background:#edf2ff; border-radius:5px; padding:4px 7px; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; }
+.admin-complaint-top h3 { color:#24324a; font:700 15px 'Manrope',sans-serif; margin-top:8px; }
+.complaint-status { flex-shrink:0; border-radius:99px; padding:5px 9px; font-size:10px; font-weight:700; background:#f1f3f7; color:#667085; }
+.status-open,.status-reopened { background:#fff4e5; color:#b54708; }
+.status-in_progress { background:#edf2ff; color:#3154b5; }
+.status-resolved { background:#eaf8f0; color:#18794e; }
+.admin-complaint-description { color:#667085; font-size:12px; line-height:1.6; margin:11px 0; white-space:pre-wrap; }
+.admin-complaint-meta { display:flex; flex-wrap:wrap; gap:10px 18px; color:#8992a4; font-size:11px; padding-bottom:14px; border-bottom:1px solid #f0f2f6; }
+.admin-complaint-meta span { display:flex; align-items:center; gap:5px; }
+.admin-complaint-actions { display:flex; align-items:flex-end; gap:12px; padding-top:14px; flex-wrap:wrap; }
+.admin-complaint-actions label { display:grid; gap:6px; min-width:145px; color:#8992a4; font-size:10px; font-weight:700; }
+.admin-complaint-actions .assign-control { flex:1; min-width:220px; }
+.admin-complaint-actions select { width:100%; height:38px; padding:0 9px; border:1px solid #e5e9f1; border-radius:8px; background:#fff; color:#344054; font-size:11px; }
+.admin-complaint-actions select:disabled { background:#f8f9fb; color:#98a2b3; }
+.saving-label { color:#3154b5; font-size:11px; padding-bottom:10px; }
+.complaints-empty { min-height:190px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:9px; background:#fff; border:1px dashed #dce2ec; border-radius:12px; color:#8992a4; font-size:12px; text-align:center; }
+.complaints-empty strong { color:#344054; font-size:14px; }
+.complaints-result-count { color:#8992a4; font-size:11px; text-align:right; margin-top:13px; }
+.spin { animation:complaints-spin 1s linear infinite; }
+@keyframes complaints-spin { to { transform:rotate(360deg); } }
+@media (max-width:900px) { .complaint-toolbar { grid-template-columns:1fr 1fr; } }
+@media (max-width:620px) {
+  .complaints-page-heading { align-items:flex-start; flex-direction:column; }
+  .complaint-summary { grid-template-columns:1fr 1fr; gap:9px; }
+  .complaint-summary article { padding:13px; }
+  .complaint-summary strong { font-size:21px; }
+  .complaint-toolbar { grid-template-columns:1fr; }
+  .admin-complaint-top { flex-direction:column; }
+  .admin-complaint-actions { align-items:stretch; flex-direction:column; }
+  .admin-complaint-actions label,.admin-complaint-actions .assign-control { width:100%; min-width:0; }
+}

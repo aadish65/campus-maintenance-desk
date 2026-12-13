@@ -21,3 +21,24 @@ export const assignComplaint = async (id, staffId) => {
   });
   return response.data;
 };
+
+export const getMaintenanceStaff = async () => {
+  const response = await api.get("/staff/maintenance");
+  return response.data;
+};
+
+export const updateComplaintPriority = async (id, priority) => {
+  const response = await api.patch(`/complaints/${id}/priority`, { priority });
+  return response.data;
+};
+
+
+export const getAssignedComplaints = async () => {
+  const response = await api.get("/complaints/assigned");
+  return response.data;
+};
+
+export const updateComplaintStatus = async (id, status) => {
+  const response = await api.patch(`/complaints/${id}/status`, { status });
+  return response.data;
+};

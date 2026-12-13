@@ -1,5 +1,16 @@
 import prisma from "../config/prisma.js";
 
+const complaintCategories = [
+  "ELECTRICAL",
+  "PLUMBING",
+  "CLEANING",
+  "FURNITURE",
+  "INTERNET",
+  "OTHER",
+];
+const complaintPriorities = ["LOW", "MEDIUM", "HIGH", "URGENT"];
+const complaintIdFrom = (value) => Number.isInteger(Number(value)) && Number(value) > 0;
+
 // STUDENT: Submit complaint
 export const createComplaint = async (req, res) => {
   try {
@@ -10,22 +21,40 @@ export const createComplaint = async (req, res) => {
       priority,
       block,
       room,
-    } = req.body;
+    } = req.body || {};
 
-    if (!title || !description || !category || !block) {
+    if (
+      typeof title !== "string" ||
+      typeof description !== "string" ||
+      typeof category !== "string" ||
+      typeof block !== "string" ||
+      !title.trim() ||
+      !description.trim() ||
+      !block.trim()
+    ) {
       return res.status(400).json({
         message: "Please provide all required fields",
       });
     }
 
+    if (
+      !complaintCategories.includes(category) ||
+      (priority !== undefined && !complaintPriorities.includes(priority)) ||
+      (room !== undefined && room !== null && typeof room !== "string")
+    ) {
+      return res.status(400).json({
+        message: "Invalid complaint category, priority, or room",
+      });
+    }
+
     const complaint = await prisma.complaint.create({
       data: {
-        title,
-        description,
+        title: title.trim(),
+        description: description.trim(),
         category,
         priority: priority || "MEDIUM",
-        block,
-        room,
+        block: block.trim(),
+        room: room?.trim() || null,
         reportedById: req.user.id,
       },
     });
@@ -56,6 +85,7 @@ export const getMyComplaints = async (req, res) => {
 
     res.json({ complaints });
   } catch (error) {
+    console.error("Failed to retrieve student complaints:", error);
     res.status(500).json({
       message: "Failed to retrieve complaints",
     });
@@ -65,6 +95,12 @@ export const getMyComplaints = async (req, res) => {
 // STUDENT: Get single complaint
 export const getMyComplaintById = async (req, res) => {
   try {
+    if (!complaintIdFrom(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid complaint ID",
+      });
+    }
+
     const complaint = await prisma.complaint.findFirst({
       where: {
         id: Number(req.params.id),
@@ -80,6 +116,7 @@ export const getMyComplaintById = async (req, res) => {
 
     res.json({ complaint });
   } catch (error) {
+    console.error("Failed to retrieve student complaint:", error);
     res.status(500).json({
       message: "Failed to retrieve complaint",
     });
@@ -113,6 +150,7 @@ export const getAllComplaints = async (req, res) => {
 
     res.json({ complaints });
   } catch (error) {
+    console.error("Failed to retrieve complaints:", error);
     res.status(500).json({
       message: "Failed to retrieve complaints",
     });
@@ -122,10 +160,9 @@ export const getAllComplaints = async (req, res) => {
 export const assignComplaint = async (req, res) => {
   try {
     const complaintId = Number(req.params.id);
-    const { staffId } = req.body;
+    const { staffId } = req.body || {};
 
-    if (!Number.isInteger(complaintId) || complaintId <= 0 ||
-        !Number.isInteger(Number(staffId))) {
+    if (!complaintIdFrom(complaintId) || !complaintIdFrom(staffId)) {
       return res.status(400).json({
         message: "Valid complaint ID and staff ID are required",
       });
@@ -156,6 +193,11 @@ export const assignComplaint = async (req, res) => {
 
   } catch (error) {
     console.error(error);
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        message: "Complaint not found",
+      });
+    }
     res.status(500).json({
       message: "Failed to assign complaint",
     });
@@ -165,11 +207,14 @@ export const assignComplaint = async (req, res) => {
 // ADMIN: Update complaint priority
 export const updateComplaintPriority = async (req, res) => {
   try {
-    const { priority } = req.body;
+    const { priority } = req.body || {};
 
-    const allowedPriorities = ["LOW", "MEDIUM", "HIGH", "URGENT"];
-
-    if (!allowedPriorities.includes(priority)) {
+    if (!complaintIdFrom(req.params.id)) {
+      return res.status(400).json({
+        message: "Invalid complaint ID",
+      });
+    }
+    if (!complaintPriorities.includes(priority)) {
       return res.status(400).json({
         message: "Invalid priority",
       });
@@ -187,6 +232,11 @@ export const updateComplaintPriority = async (req, res) => {
 
   } catch (error) {
     console.error(error);
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        message: "Complaint not found",
+      });
+    }
     res.status(500).json({
       message: "Failed to update priority",
     });
@@ -225,9 +275,15 @@ export const getAssignedComplaints = async (req, res) => {
 export const updateComplaintStatus = async (req, res) => {
   try {
     const complaintId = Number(req.params.id);
-    const { status } = req.body;
+    const { status } = req.body || {};
 
     const allowedStatuses = ["IN_PROGRESS", "RESOLVED"];
+
+    if (!complaintIdFrom(complaintId)) {
+      return res.status(400).json({
+        message: "Invalid complaint ID",
+      });
+    }
 
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
@@ -235,25 +291,25 @@ export const updateComplaintStatus = async (req, res) => {
       });
     }
 
-    const complaint = await prisma.complaint.findFirst({
+    const result = await prisma.complaint.updateMany({
       where: {
         id: complaintId,
         assignedToId: req.user.id,
       },
+      data: {
+        status,
+        resolvedAt: status === "RESOLVED" ? new Date() : null,
+      },
     });
 
-    if (!complaint) {
+    if (result.count === 0) {
       return res.status(404).json({
         message: "Assigned complaint not found",
       });
     }
 
-    const updatedComplaint = await prisma.complaint.update({
+    const updatedComplaint = await prisma.complaint.findUnique({
       where: { id: complaintId },
-      data: {
-        status,
-        resolvedAt: status === "RESOLVED" ? new Date() : null,
-      },
     });
 
     res.json({
@@ -262,6 +318,7 @@ export const updateComplaintStatus = async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Failed to update complaint status:", error);
     res.status(500).json({
       message: "Failed to update complaint status",
     });

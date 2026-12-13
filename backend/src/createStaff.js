@@ -6,8 +6,12 @@ dotenv.config();
 
 const createStaff = async () => {
   try {
-    const email = "staff@campusdesk.com";
-    const password = "Staff@12345";
+    const email = process.env.STAFF_EMAIL?.trim().toLowerCase();
+    const password = process.env.STAFF_PASSWORD;
+
+    if (!email || !password) {
+      throw new Error("STAFF_EMAIL and STAFF_PASSWORD must be configured");
+    }
 
     const existingStaff = await prisma.user.findUnique({
       where: { email },
@@ -32,6 +36,7 @@ const createStaff = async () => {
     console.log("Staff account created:", staff.email);
   } catch (error) {
     console.error("Error creating staff:", error);
+    process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
   }

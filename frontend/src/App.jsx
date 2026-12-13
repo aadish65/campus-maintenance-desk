@@ -1,4 +1,6 @@
 import StudentDashboard from "./pages/StudentDashboard";
+import ComplaintsPage from "./pages/ComplaintsPage";
+import StaffDashboard from "./pages/StaffDashboard";
 import { useState } from "react";
 import Login from "./pages/Login";
 import { useAuth } from "./context/AuthContext";
@@ -6,7 +8,6 @@ import {
   LayoutDashboard,
   ClipboardList,
   Users,
-  Brush,
   BarChart3,
   Settings,
   Search,
@@ -22,7 +23,6 @@ import {
   Wrench,
   MoreHorizontal,
   MapPin,
-  CalendarDays,
   ChevronDown,
   Zap,
   Droplets,
@@ -34,8 +34,11 @@ const adminNavigation = [
   { name: "Dashboard", icon: LayoutDashboard },
   { name: "Complaints", icon: ClipboardList },
   { name: "Staff Management", icon: Users },
-  { name: "Cleaning Schedule", icon: Brush },
   { name: "Reports & Analytics", icon: BarChart3 },
+];
+
+const staffNavigation = [
+  { name: "Dashboard", icon: LayoutDashboard },
 ];
 
 const studentNavigation = [
@@ -78,17 +81,6 @@ const tickets = [
     status: "In Progress",
     icon: Armchair,
     color: "purple",
-  },
-  {
-    id: "CMD-1021",
-    title: "Classroom cleaning required",
-    category: "Cleaning",
-    location: "Block A · Room 101",
-    date: "Yesterday, 02:20 PM",
-    priority: "Low",
-    status: "Resolved",
-    icon: Sparkles,
-    color: "green",
   },
 ];
 
@@ -134,7 +126,12 @@ function App() {
   const { user, loading, logout } = useAuth();
 
   const isStudent = user?.role === "STUDENT";
-  const navigation = isStudent ? studentNavigation : adminNavigation;
+  const isStaff = user?.role === "MAINTENANCE_STAFF";
+  const navigation = isStudent
+    ? studentNavigation
+    : isStaff
+      ? staffNavigation
+      : adminNavigation;
 
   const filteredTickets = tickets.filter((ticket) =>
     `${ticket.title} ${ticket.id} ${ticket.location}`
@@ -150,7 +147,7 @@ function App() {
     return <Login />;
   }
 
-  if (!["ADMIN", "STUDENT", "MAINTENANCE_STAFF", "CLEANING_SUPERVISOR"].includes(user.role)) {
+  if (!["ADMIN", "STUDENT", "MAINTENANCE_STAFF"].includes(user.role)) {
     return <div className="loading-screen">Access denied.</div>;
   }
 
@@ -297,19 +294,9 @@ function App() {
           {isStudent ? (
             <StudentDashboard />
           ) : user.role === "MAINTENANCE_STAFF" ? (
-            <section className="coming-soon">
-              <div className="coming-icon"><Wrench size={30} /></div>
-              <span className="welcome-tag">CAMPUSDESK WORKSPACE</span>
-              <h1>Maintenance Staff Dashboard</h1>
-              <p>Your assigned complaints workspace will be available here.</p>
-            </section>
-          ) : user.role === "CLEANING_SUPERVISOR" ? (
-            <section className="coming-soon">
-              <div className="coming-icon"><Brush size={30} /></div>
-              <span className="welcome-tag">CAMPUSDESK WORKSPACE</span>
-              <h1>Cleaning Supervisor Dashboard</h1>
-              <p>Your cleaning schedule and task workspace will be available here.</p>
-            </section>
+            <StaffDashboard />
+          ) : activePage === "Complaints" ? (
+            <ComplaintsPage />
           ) : activePage === "Dashboard" ? (
             <>
               <section className="welcome-section">
@@ -465,19 +452,6 @@ function App() {
                     </button>
                     <button
                       className="quick-action"
-                      onClick={() => setActivePage("Cleaning Schedule")}
-                    >
-                      <div className="quick-icon green">
-                        <Brush size={19} />
-                      </div>
-                      <span>
-                        <strong>Cleaning schedule</strong>
-                        <small>Track daily cleaning rounds</small>
-                      </span>
-                      <ArrowUpRight size={17} />
-                    </button>
-                    <button
-                      className="quick-action"
                       onClick={() => setActivePage("Reports & Analytics")}
                     >
                       <div className="quick-icon orange">
@@ -489,27 +463,6 @@ function App() {
                       </span>
                       <ArrowUpRight size={17} />
                     </button>
-                  </div>
-
-                  <div className="panel schedule-panel">
-                    <div className="panel-heading">
-                      <div>
-                        <h3>Today's overview</h3>
-                        <p>Campus maintenance activity</p>
-                      </div>
-                      <CalendarDays size={19} className="muted-icon" />
-                    </div>
-                    <div className="schedule-stat">
-                      <span>Cleaning tasks completed</span>
-                      <strong>18 / 24</strong>
-                    </div>
-                    <div className="progress-track">
-                      <div className="progress-fill" />
-                    </div>
-                    <div className="schedule-footer">
-                      <span><CheckCircle2 size={15} /> 75% completed</span>
-                      <span>6 pending</span>
-                    </div>
                   </div>
                 </div>
               </section>
