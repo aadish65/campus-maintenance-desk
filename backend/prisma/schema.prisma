@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -37,37 +38,64 @@ enum ComplaintCategory {
 }
 
 model User {
-  id                 Int         @id @default(autoincrement())
-  name               String
-  email              String      @unique
-  password           String
-  role               Role        @default(STUDENT)
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(STUDENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  complaints         Complaint[] @relation("ReportedComplaints")
-  assignedComplaints Complaint[] @relation("AssignedComplaints")
+  complaints         Complaint[]    @relation("ReportedComplaints")
+  assignedComplaints Complaint[]    @relation("AssignedComplaints")
+  notifications      Notification[]
+
+  @@index([role])
 }
 
 model Complaint {
-  id           Int             @id @default(autoincrement())
-  title        String
-  description  String
-  category     ComplaintCategory
-  priority     Priority        @default(MEDIUM)
-  status       ComplaintStatus @default(OPEN)
-  block        String
-  room         String?
+  id          Int              @id @default(autoincrement())
+  title       String
+  description String
+  category    ComplaintCategory
+  priority    Priority         @default(MEDIUM)
+  status      ComplaintStatus  @default(OPEN)
+  block       String
+  room        String?
+
   reportedById Int
   assignedToId Int?
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  resolvedAt   DateTime?
 
-  reportedBy   User            @relation("ReportedComplaints", fields: [reportedById], references: [id])
-  assignedTo   User?           @relation("AssignedComplaints", fields: [assignedToId], references: [id])
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  resolvedAt DateTime?
+
+  reportedBy User  @relation("ReportedComplaints", fields: [reportedById], references: [id])
+  assignedTo User? @relation("AssignedComplaints", fields: [assignedToId], references: [id])
+
+  notifications Notification[]
 
   @@index([reportedById])
   @@index([assignedToId])
   @@index([status])
+}
+
+model Notification {
+  id         Int      @id @default(autoincrement())
+  title      String
+  message    String
+  type       String   @default("INFO")
+  isRead     Boolean  @default(false)
+
+  userId     Int
+  complaintId Int?
+
+  createdAt  DateTime @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  complaint Complaint? @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@index([complaintId])
 }

@@ -1,6 +1,9 @@
+
 import { createContext, useContext, useEffect, useState } from "react";
+
 import {
   loginUser,
+  registerUser,
   logoutUser,
   getCurrentUser,
 } from "../services/authService";
@@ -32,13 +35,21 @@ export const AuthProvider = ({ children }) => {
     return data.user;
   };
 
+  const register = async (userData) => {
+    const data = await registerUser(userData);
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = async () => {
     await logoutUser();
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
